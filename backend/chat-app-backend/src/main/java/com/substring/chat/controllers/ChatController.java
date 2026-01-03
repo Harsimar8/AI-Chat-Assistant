@@ -1,0 +1,53 @@
+package com.substring.chat.controllers;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import  org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+
+import  java.time.LocalDateTime;
+import com.substring.chat.repository.RoomRepository;
+import  com.substring.chat.entities.Room;
+import com.substring.chat.entities.Message;
+import com.substring.chat.payload.MessageRequest;
+import org.springframework.messaging.handler.annotation.Payload;
+
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@CrossOrigin("http://localhost:5173")
+public class ChatController {
+
+
+
+    private RoomRepository roomRepository;
+
+    public ChatController(RoomRepository roomRepository){
+        this.roomRepository = roomRepository;
+    }
+
+    // for sending and receiving messages
+    @MessageMapping("/sendMessage/{roomId}") // /chat/sendMessage/roomId
+    @SendTo("/topic/room/{roomId}")  //subscribe
+    public Message sendMessage(
+            @DestinationVariable String roomId,
+            @Payload MessageRequest request
+    ){
+        Room room = roomRepository.findByRoomId(roomId);
+
+        Message message = new Message();
+        message.setContent(request.getContent());
+        message.setSender(request.getSender());
+        message.setTimeStamp(LocalDateTime.now());
+
+        if(room != null){
+            room.getMessages().add(message);
+            roomRepository.save(room);
+        }
+        else{
+            throw new RuntimeException("room not found !!");
+        }
+
+        return message;
+    }
+
+}

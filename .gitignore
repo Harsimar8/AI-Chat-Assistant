@@ -1,0 +1,15 @@
+# Backend (Spring Boot)
+backend/target/
+backend/.idea/
+backend/*.iml
+
+# Frontend (React)
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
